@@ -1,0 +1,103 @@
+<?php
+session_start();
+include "includes/conexao.php";
+
+$busca = trim($_GET["busca"] ?? "");
+
+if ($busca !== "") {
+    $termo = "%" . $busca . "%";
+    $stmt = mysqli_prepare(
+        $conn,
+        "SELECT id, titulo, autor, categoria, ano_publicacao, status_livro FROM livros WHERE titulo LIKE ? OR autor LIKE ? ORDER BY id DESC"
+    );
+    mysqli_stmt_bind_param($stmt, "ss", $termo, $termo);
+    mysqli_stmt_execute($stmt);
+    $resultado = mysqli_stmt_get_result($stmt);
+} else {
+    $resultado = mysqli_query(
+        $conn,
+        "SELECT id, titulo, autor, categoria, ano_publicacao, status_livro FROM livros ORDER BY id DESC"
+    );
+}
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Livros</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <header>
+        <h1>Controle de Biblioteca</h1>
+        <nav class="menu">
+            <a href="index.php">Inicio</a>
+            <a href="cadastro.php">Cadastrar Livro</a>
+            <a href="listar.php">Listar Livros</a>
+            <?php if (!empty($_SESSION["logado"])): ?>
+                <a href="logout.php">Sair</a>
+            <?php else: ?>
+                <a href="login.php">Login</a>
+            <?php endif; ?>
+            <button type="button" id="btnTema" class="btn-secundario">Modo Escuro</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section>
+            <h2>Livros Cadastrados</h2>
+
+            <form action="listar.php" method="GET" class="barra-pesquisa">
+                <input type="text" id="filtroRapido" name="busca" placeholder="Buscar por titulo ou autor..." value="<?php echo htmlspecialchars($busca); ?>">
+                <button type="submit" class="btn">Buscar</button>
+                <a href="listar.php" class="btn btn-secundario">Limpar</a>
+            </form>
+
+            <div class="tabela-wrap">
+                <table id="tabelaLivros">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titulo</th>
+                            <th>Autor</th>
+                            <th>Categoria</th>
+                            <th>Ano</th>
+                            <th>Status</th>
+                            <th>Acoes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if ($resultado && mysqli_num_rows($resultado) > 0): ?>
+                            <?php while ($livro = mysqli_fetch_assoc($resultado)): ?>
+                                <tr>
+                                    <td><?php echo (int)$livro["id"]; ?></td>
+                                    <td><?php echo htmlspecialchars($livro["titulo"]); ?></td>
+                                    <td><?php echo htmlspecialchars($livro["autor"]); ?></td>
+                                    <td><?php echo htmlspecialchars($livro["categoria"]); ?></td>
+                                    <td><?php echo (int)$livro["ano_publicacao"]; ?></td>
+                                    <td><?php echo htmlspecialchars($livro["status_livro"]); ?></td>
+                                    <td>
+                                        <a href="editar.php?id=<?php echo (int)$livro["id"]; ?>">Editar</a> |
+                                        <a href="excluir.php?id=<?php echo (int)$livro["id"]; ?>" class="link-excluir" onclick="return confirmarExclusao('<?php echo htmlspecialchars(addslashes($livro["titulo"])); ?>');">Excluir</a>
+                                    </td>
+                                </tr>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="7">Nenhum livro encontrado.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Trabalho Final - Tecnologias Computacionais</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
