@@ -1,0 +1,81 @@
+<?php
+session_start();
+include "includes/conexao.php";
+
+$erro = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $usuario = trim($_POST["usuario"] ?? "");
+    $senha = trim($_POST["senha"] ?? "");
+
+    if ($usuario === "" || $senha === "") {
+        $erro = "Preencha usuario e senha.";
+    } else {
+        $stmt = mysqli_prepare($conn, "SELECT id, usuario, senha FROM usuarios WHERE usuario = ? AND senha = ?");
+        mysqli_stmt_bind_param($stmt, "ss", $usuario, $senha);
+        mysqli_stmt_execute($stmt);
+        $resultado = mysqli_stmt_get_result($stmt);
+
+        if ($linha = mysqli_fetch_assoc($resultado)) {
+            $_SESSION["logado"] = true;
+            $_SESSION["usuario"] = $linha["usuario"];
+            header("Location: listar.php");
+            exit;
+        } else {
+            $erro = "Usuario ou senha invalidos.";
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Biblioteca</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <header>
+        <h1>Controle de Biblioteca</h1>
+        <nav class="menu">
+            <a href="index.php">Inicio</a>
+            <a href="login.php">Login</a>
+            <a href="cadastro.php">Cadastrar Livro</a>
+            <a href="listar.php">Listar Livros</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Entrar no Sistema</h2>
+            <p>Use <strong>admin</strong> e senha <strong>1234</strong> para testar.</p>
+
+            <?php if ($erro !== ""): ?>
+                <p class="alerta-erro"><?php echo htmlspecialchars($erro); ?></p>
+            <?php endif; ?>
+
+            <form id="formLogin" action="login.php" method="POST">
+                <div class="campo">
+                    <label for="usuario">Usuario:</label>
+                    <input type="text" id="usuario" name="usuario" required>
+                </div>
+
+                <div class="campo">
+                    <label for="senha">Senha:</label>
+                    <input type="password" id="senha" name="senha" required>
+                </div>
+
+                <button type="submit" class="btn">Entrar</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>Projeto de Tecnologias Computacionais</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
