@@ -1,0 +1,89 @@
+
+function validarFormularioLivro(evento) {
+    const titulo = document.getElementById("titulo");
+    const autor = document.getElementById("autor");
+    const ano = document.getElementById("ano_publicacao");
+
+    if (!titulo || !autor || !ano) {
+        return true;
+    }
+
+    const valorTitulo = titulo.value.trim();
+    const valorAutor = autor.value.trim();
+    const valorAno = parseInt(ano.value, 10);
+
+    if (valorTitulo.length < 2) {
+        alert("Digite um titulo valido.");
+        titulo.focus();
+        evento.preventDefault();
+        return false;
+    }
+
+    if (valorAutor.length < 2) {
+        alert("Digite o nome do autor.");
+        autor.focus();
+        evento.preventDefault();
+        return false;
+    }
+
+    if (isNaN(valorAno) || valorAno < 1000 || valorAno > 2026) {
+        alert("Informe um ano entre 1000 e 2026.");
+        ano.focus();
+        evento.preventDefault();
+        return false;
+    }
+
+    return true;
+}
+
+
+function confirmarExclusao(tituloLivro) {
+    return confirm("Deseja realmente excluir o livro \"" + tituloLivro + "\"?");
+}
+
+// modo dark
+function alternarModoEscuro() {
+    document.body.classList.toggle("modo-escuro");
+    const botao = document.getElementById("btnTema");
+    if (botao) {
+        if (document.body.classList.contains("modo-escuro")) {
+            botao.textContent = "Modo Claro";
+        } else {
+            botao.textContent = "Modo Escuro";
+        }
+    }
+}
+
+
+function filtrarLinhasTabela() {
+    const campoBusca = document.getElementById("filtroRapido");
+    const tabela = document.getElementById("tabelaLivros");
+    if (!campoBusca || !tabela) {
+        return;
+    }
+
+    const texto = campoBusca.value.toLowerCase();
+    const linhas = tabela.querySelectorAll("tbody tr");
+
+    linhas.forEach(function (linha) {
+        const conteudo = linha.textContent.toLowerCase();
+        linha.style.display = conteudo.includes(texto) ? "" : "none";
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const formLivro = document.getElementById("formLivro");
+    if (formLivro) {
+        formLivro.addEventListener("submit", validarFormularioLivro);
+    }
+
+    const btnTema = document.getElementById("btnTema");
+    if (btnTema) {
+        btnTema.addEventListener("click", alternarModoEscuro);
+    }
+
+    const filtroRapido = document.getElementById("filtroRapido");
+    if (filtroRapido) {
+        filtroRapido.addEventListener("input", filtrarLinhasTabela);
+    }
+});
