@@ -1,0 +1,66 @@
+<?php
+session_start();
+include "includes/conexao.php";
+
+$totalLivros = 0;
+$res = mysqli_query($conn, "SELECT COUNT(*) AS total FROM livros");
+if ($res && $row = mysqli_fetch_assoc($res)) {
+    $totalLivros = $row["total"];
+}
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Biblioteca</title>
+    <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+    <header>
+        <h1>Controle de Biblioteca</h1>
+        <nav class="menu">
+            <a href="index.php">Inicio</a>
+            <a href="cadastro.php">Cadastrar Livro</a>
+            <a href="listar.php">Listar Livros</a>
+            <?php if (!empty($_SESSION["logado"])): ?>
+                <a href="logout.php">Sair (<?php echo htmlspecialchars($_SESSION["usuario"]); ?>)</a>
+            <?php else: ?>
+                <a href="login.php">Login</a>
+            <?php endif; ?>
+            <button type="button" id="btnTema" class="btn-secundario">Modo Escuro</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div>
+                <h2>Bem-vindo ao Sistema de Biblioteca</h2>
+                <p>Este sistema permite cadastrar livros, consultar o acervo, editar informacoes e remover registros salvos no banco MySQL.</p>
+                <p><strong>Livros cadastrados no momento:</strong> <?php echo (int)$totalLivros; ?></p>
+
+                <h3>O que voce pode fazer:</h3>
+                <ul>
+                    <li>Cadastrar novos livros com autor, categoria e ano.</li>
+                    <li>Pesquisar e filtrar livros na listagem.</li>
+                    <li>Atualizar dados ou excluir registros antigos.</li>
+                </ul>
+
+                <div class="acoes-inicio">
+                    <a href="cadastro.php" class="btn">Cadastrar Livro</a>
+                    <a href="listar.php" class="btn btn-secundario">Ver Acervo</a>
+                </div>
+            </div>
+            <div>
+                <img src="imagens/capa.jpg" alt="Livros na estante" class="img-capa" onerror="this.style.display='none'">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Trabalho Final - Tecnologias Computacionais</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
